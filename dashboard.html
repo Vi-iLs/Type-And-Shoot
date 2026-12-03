@@ -3816,7 +3816,10 @@ window.setInterval(() => {
             ...bbLines,
             ...normalGroups.map(group => nSplitShuffle(group.pairs).join('.') + ' x' + group.xVal)
         ]);
-        return lines.join('\n');
+        return {
+            text: lines.join('\n'),
+            numberSignature: lines.map(line => line.replace(/\s+x\d+$/, '')).join('\n')
+        };
     }
 
     function nSplitCreateCandidate(sourceNumbers, targetX, allowBB5, variationLevel) {
@@ -3841,17 +3844,13 @@ window.setInterval(() => {
         }
 
         const usedGroups = nSplitShuffle(bds.filter(bd => bd.blocks.length));
-        const groupTexts = usedGroups.map(nSplitRenderGroup);
-        const output = groupTexts.join('\n\n');
+        const renderedGroups = usedGroups.map(nSplitRenderGroup);
+        const output = renderedGroups.map(group => group.text).join('\n\n');
 
-        // Signature angka tidak memasukkan X: ini mencegah dua versi hanya berbeda pada nominal.
-        const numberSignature = JSON.stringify(usedGroups.map(bd =>
-            nSplitShuffle(bd.blocks).map(block =>
-                block.chunkData.type === 'bb'
-                    ? 'BB' + block.chunkData.digits
-                    : block.chunkData.pairsArray.join('.')
-            )
-        ));
+        // Signature mengikuti urutan nomor yang benar-benar ditampilkan dan mengabaikan X.
+        const numberSignature = JSON.stringify(
+            renderedGroups.map(group => group.numberSignature)
+        );
         return {
             output,
             numberSignature,
