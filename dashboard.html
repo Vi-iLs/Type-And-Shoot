@@ -1901,7 +1901,7 @@
             <button type="button" class="n-split-close" onclick="closeNSplitModal()" aria-label="Tutup">×</button>
         </div>
         <p id="nSplitDescription" class="n-split-description">
-            Angka diambil langsung dari Hasil Akhir. Isi Total X untuk versi yang ingin dibuat; kosongkan versi yang tidak digunakan.
+            Angka diambil langsung dari Hasil Akhir. Total X setiap versi dibagi ke kelompok hasil. Kosongkan versi yang tidak digunakan.
         </p>
         <div class="n-split-targets">
             <label class="n-split-target">VERSI 1 · X
@@ -3580,7 +3580,6 @@ window.setInterval(() => {
 
 
     // PEMBAGIAN OTOMATIS TOMBOL N — sumber selalu dari Hasil Akhir Dashboard 1.
-    const NSPLIT_DEFAULT_TARGETS = [20, 30, 40, 50, 80];
     const NSPLIT_BD_COUNT = 10;
     const NSPLIT_MAX_LINES = 20;
     const NSPLIT_MAX_X = 50;
@@ -4042,7 +4041,7 @@ window.setInterval(() => {
             if (bb5Result) {
                 message += ' BB5 digunakan pada Versi ' + bb5Result.index + ' saja.';
             } else {
-                message += ' BB5 tidak terbentuk karena tidak ada kombinasi lima digit yang seluruh pasangannya tersedia.';
+                message += ' BB5 tidak muncul pada hasil ini; kombinasi sumber atau batas kapasitas mungkin tidak memungkinkan.';
             }
             if (failed.length) {
                 message += ' Versi ' + failed.join(', ') +
