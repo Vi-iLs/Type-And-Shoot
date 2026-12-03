@@ -1620,6 +1620,45 @@
             cursor: pointer;
         }
         .n-split-copy:hover { background: #1d4164; }
+        .n-split-all-actions {
+            grid-column: 1 / -1;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(74, 222, 128, .22);
+        }
+        .n-split-copy-all {
+            width: 100%;
+            min-height: 47px;
+            padding: 12px 14px;
+            border: 1px solid rgba(134, 239, 172, .7);
+            border-radius: 9px;
+            background: linear-gradient(110deg, #14532d, #15803d 54%, #166534);
+            color: #f0fdf4;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: .45px;
+            cursor: pointer;
+            box-shadow: 0 6px 17px rgba(22, 163, 74, .2), inset 0 1px rgba(255,255,255,.1);
+        }
+        .n-split-copy-all:hover:not(:disabled) {
+            background: linear-gradient(110deg, #166534, #16a34a 54%, #15803d);
+            box-shadow: 0 7px 19px rgba(22, 163, 74, .3);
+        }
+        .n-split-copy-all:disabled {
+            cursor: not-allowed;
+            opacity: .42;
+            filter: saturate(.55);
+        }
+        .n-split-copy-status {
+            min-height: 16px;
+            margin-top: 8px;
+            color: #aebed0;
+            font-size: 10px;
+            line-height: 1.45;
+            text-align: center;
+        }
+        .n-split-copy-status.is-success { color: #86efac; }
+        .n-split-copy-status.is-error { color: #fca5a5; }
         @media (max-width: 650px) {
             .n-split-dialog { padding: 14px 11px; }
             .n-split-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1930,6 +1969,13 @@
         <button type="button" id="nSplitGenerateButton" class="n-split-generate" onclick="generateNSplitVersions()">BUAT VERSI</button>
         <div id="nSplitStatus" class="n-split-status" role="status" aria-live="polite"></div>
         <div id="nSplitResults" class="n-split-results"></div>
+        <div class="n-split-all-actions">
+            <button type="button" id="nSplitCopyAllButton" class="n-split-copy-all"
+                onclick="copyAllNSplitVersions()" disabled>
+                ACAK ULANG &amp; COPY SEMUA VERSI
+            </button>
+            <div id="nSplitCopyStatus" class="n-split-copy-status" role="status" aria-live="polite"></div>
+        </div>
     </section>
 </div>
 
@@ -3636,6 +3682,13 @@ window.setInterval(() => {
         modal.hidden = false;
         const numbers = nSplitReadSourceNumbers();
         results.replaceChildren();
+        const copyAllButton = document.getElementById('nSplitCopyAllButton');
+        const copyStatus = document.getElementById('nSplitCopyStatus');
+        if (copyAllButton) copyAllButton.disabled = true;
+        if (copyStatus) {
+            copyStatus.textContent = '';
+            copyStatus.className = 'n-split-copy-status';
+        }
         status.className = 'n-split-status';
         status.textContent = numbers.length
             ? 'Sumber siap: ' + numbers.length + ' nomor unik dari Hasil Akhir.'
@@ -3916,6 +3969,13 @@ window.setInterval(() => {
 
         results.replaceChildren();
         status.className = 'n-split-status';
+        const copyAllButton = document.getElementById('nSplitCopyAllButton');
+        const copyStatus = document.getElementById('nSplitCopyStatus');
+        if (copyAllButton) copyAllButton.disabled = true;
+        if (copyStatus) {
+            copyStatus.textContent = '';
+            copyStatus.className = 'n-split-copy-status';
+        }
 
         if (!sourceNumbers.length) {
             status.classList.add('is-error');
@@ -3998,6 +4058,8 @@ window.setInterval(() => {
                 }
             }
 
+            if (copyAllButton) copyAllButton.disabled = generated.length === 0;
+
             generated.forEach(version => {
                 const card = document.createElement('section');
                 card.className = 'n-split-version';
@@ -4058,6 +4120,101 @@ window.setInterval(() => {
         } finally {
             generateButton.disabled = false;
             generateButton.textContent = 'BUAT VERSI';
+        }
+    }
+
+    async function copyAllNSplitVersions() {
+        const results = document.getElementById('nSplitResults');
+        const button = document.getElementById('nSplitCopyAllButton');
+        const status = document.getElementById('nSplitCopyStatus');
+        if (!results || !button || !status || button.disabled) return;
+
+        // Setiap blok diperlakukan sebagai satu kelompok utuh.
+        // Pengacakan hanya memindahkan kelompok, bukan mengubah isi atau nilai X di dalamnya.
+        const versionTextareas = Array.from(
+            results.querySelectorAll('.n-split-version textarea')
+        );
+        if (!versionTextareas.length) {
+            status.className = 'n-split-copy-status is-error';
+            status.textContent = 'Belum ada hasil versi yang bisa digabung.';
+            return;
+        }
+
+        const allGroups = [];
+        let originalLineCount = 0;
+        versionTextareas.forEach(textarea => {
+            const text = String(textarea.value || '').trim();
+            if (!text) return;
+            const groups = text.split(/\n\s*\n/).map(group => group.trim()).filter(Boolean);
+            groups.forEach(group => {
+                const groupLines = group.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+                if (!groupLines.length) return;
+                originalLineCount += groupLines.length;
+                allGroups.push(groupLines.join('\n'));
+            });
+        });
+
+        if (!allGroups.length) {
+            status.className = 'n-split-copy-status is-error';
+            status.textContent = 'Tidak ada kelompok hasil yang dapat disalin.';
+            return;
+        }
+
+        // Fisher-Yates mengacak seluruh kelompok dari semua versi menjadi satu urutan baru.
+        const shuffledGroups = nSplitShuffle(allGroups);
+        const combinedText = shuffledGroups.join('\n\n');
+        const copiedLineCount = combinedText.split(/\r?\n/).filter(line => line.trim()).length;
+        if (copiedLineCount !== originalLineCount) {
+            status.className = 'n-split-copy-status is-error';
+            status.textContent = 'Pemeriksaan jumlah baris tidak cocok. Tidak ada data yang disalin.';
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = 'MENYALIN SEMUA HASIL...';
+        status.className = 'n-split-copy-status';
+        status.textContent = 'Mengacak ulang ' + allGroups.length + ' kelompok dari ' +
+            versionTextareas.length + ' versi...';
+
+        try {
+            let copied = false;
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.writeText) {
+                    throw new Error('Clipboard API tidak tersedia.');
+                }
+                await navigator.clipboard.writeText(combinedText);
+                copied = true;
+            } catch (clipboardError) {
+                // Fallback untuk browser yang menolak Clipboard API.
+                const fallback = document.createElement('textarea');
+                fallback.value = combinedText;
+                fallback.setAttribute('readonly', '');
+                fallback.style.position = 'fixed';
+                fallback.style.left = '-9999px';
+                fallback.style.top = '0';
+                fallback.style.opacity = '0';
+                document.body.appendChild(fallback);
+                fallback.focus();
+                fallback.select();
+                fallback.setSelectionRange(0, fallback.value.length);
+                copied = document.execCommand('copy');
+                fallback.remove();
+            }
+
+            if (!copied) throw new Error('Browser tidak mengizinkan penyalinan otomatis.');
+            status.className = 'n-split-copy-status is-success';
+            status.textContent = 'Berhasil menyalin ' + allGroups.length +
+                ' kelompok (' + copiedLineCount + ' baris) dari ' +
+                versionTextareas.length +
+                ' versi. Urutan kelompok sudah diacak ulang; tidak ada kelompok atau baris yang dihapus.';
+            button.textContent = 'ACAK ULANG & COPY SEMUA VERSI';
+        } catch (error) {
+            console.error('Gagal menyalin semua versi:', error);
+            status.className = 'n-split-copy-status is-error';
+            status.textContent = 'Penyalinan otomatis gagal. Coba tekan tombol sekali lagi.';
+            button.textContent = 'COBA COPY SEMUA LAGI';
+        } finally {
+            button.disabled = false;
         }
     }
 
