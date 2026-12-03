@@ -3754,8 +3754,10 @@ window.setInterval(() => {
             }
         }
 
-        // Satu versi acak saja yang mendapat kesempatan memakai maksimal satu BB5.
-        if (allowBB5) extractBB(5, 1);
+        // Setiap versi punya peluang BB5 tersendiri; tidak ada versi yang diwajibkan membuatnya.
+        if (allowBB5 && nSplitRandom() < (profile.bb5Chance ?? 0.5)) {
+            extractBB(5, profile.bb5Limit || 1);
+        }
 
         // Profil tiap versi mengubah komposisi BB4/BB3 dan angka biasa.
         const bbOrder = Array.isArray(profile.bbOrder) ? profile.bbOrder : [4, 3];
@@ -4004,13 +4006,7 @@ window.setInterval(() => {
         const bb4Count = chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 4).length;
         const bb3Count = chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 3).length;
 
-        // Komposisi BB wajib mengikuti identitas masing-masing versi.
-        if (profile.requireBB5 && bb5Count !== 1) return null;
-        if (profile.requireBB4Count !== undefined && bb4Count !== profile.requireBB4Count) return null;
-        if (profile.requireBB3Count !== undefined && bb3Count !== profile.requireBB3Count) return null;
-        if (profile.requireAtLeastBB4 && bb4Count < profile.requireAtLeastBB4) return null;
-        if (profile.requireAtLeastBB3 && bb3Count < profile.requireAtLeastBB3) return null;
-        if (profile.forbidBB4 && bb4Count > 0) return null;
+        // BB5/BB4/BB3 adalah preferensi acak, bukan syarat komposisi per versi.
         if (!allowBB5 && bb5Count > 0) return null;
 
         const bds = nSplitSimulate(chunks, targetX, variationLevel, profile);
@@ -4056,7 +4052,8 @@ window.setInterval(() => {
             xSignature,
             structureSignature,
             groupCount: usedGroups.length,
-            bb5Used: bb5Count === 1,
+            bb5Used: bb5Count > 0,
+            bb5Count,
             bb4Count,
             bb3Count,
             sourceCount: sourceNumbers.length,
@@ -4117,44 +4114,46 @@ window.setInterval(() => {
             ' nomor sumber. Setiap versi menggunakan kumpulan nomor yang sama.';
         await new Promise(resolve => setTimeout(resolve, 20));
 
-        // Komposisi BB dikunci per nomor versi; variasi acak tetap berlaku pada pembagian kelompok/X.
-        const versionProfiles = [
+        // Profil BB dipilih acak untuk setiap sesi dan tidak dikunci pada nomor versi.
+        // Batas BB hanya kecenderungan komposisi; BB5/BB4/BB3 tidak diwajibkan.
+        const profileTemplates = [
             {
-                id: 'version-1-bb5',
-                requireBB5: true,
-                bb4Limit: 2, bb3Limit: 999, bbOrder: [4, 3],
+                id: 'bb4-forward',
+                bb5Chance: 0.72, bb5Limit: 1,
+                bb4Limit: 6, bb3Limit: 999, bbOrder: [4, 3],
                 activeMin: 9, activeMax: 10,
                 groupMode: 'spread', groupCountBias: 'wide'
             },
             {
-                id: 'version-2-bb3-only',
-                forbidBB4: true,
-                bb4Limit: 0, bb3Limit: 999, bbOrder: [3],
+                id: 'bb3-forward',
+                bb5Chance: 0.42, bb5Limit: 1,
+                bb4Limit: 1, bb3Limit: 999, bbOrder: [3, 4],
                 activeMin: 8, activeMax: 10,
                 groupMode: 'balanced', groupCountBias: 'wide'
             },
             {
-                id: 'version-3-bb4-bb3-mix',
-                requireAtLeastBB4: 1, requireAtLeastBB3: 1,
-                bb4Limit: 2, bb3Limit: 999, bbOrder: [4, 3],
+                id: 'mixed-bb',
+                bb5Chance: 0.58, bb5Limit: 1,
+                bb4Limit: 3, bb3Limit: 999, bbOrder: [4, 3],
                 activeMin: 8, activeMax: 9,
                 groupMode: 'balanced', groupCountBias: 'balanced'
             },
             {
-                id: 'version-4-one-bb4-rest-bb3',
-                requireBB4Count: 1, requireAtLeastBB3: 1,
-                bb4Limit: 1, bb3Limit: 999, bbOrder: [4, 3],
+                id: 'bb3-heavy',
+                bb5Chance: 0.28, bb5Limit: 1,
+                bb4Limit: 0, bb3Limit: 999, bbOrder: [3, 4],
                 activeMin: 7, activeMax: 10,
                 groupMode: 'cluster', groupCountBias: 'compact'
             },
             {
-                id: 'version-5-one-bb3-one-bb4',
-                requireBB4Count: 1, requireBB3Count: 1,
-                bb4Limit: 1, bb3Limit: 1, bbOrder: [4, 3],
+                id: 'mixed-random',
+                bb5Chance: 0.52, bb5Limit: 1,
+                bb4Limit: 4, bb3Limit: 999, bbOrder: [3, 4],
                 activeMin: 8, activeMax: 10,
                 groupMode: 'random', groupCountBias: 'random'
             }
         ];
+        const versionProfiles = nSplitShuffle(profileTemplates).slice(0, versions.length);
                 const acceptedSignatures = new Set();
         const acceptedXSignatures = new Set();
         const acceptedStructures = new Set();
@@ -4164,12 +4163,9 @@ window.setInterval(() => {
         try {
             for (let position = 0; position < versions.length; position++) {
                 const version = versions[position];
-                const profile = versionProfiles[version.index - 1];
-                const allowBB5 = version.index === 1;
-                if (!profile) {
-                    failed.push(version.index);
-                    continue;
-                }
+                const profile = versionProfiles[position];
+                // Setiap versi boleh mencoba BB5; profil hanya menentukan peluangnya.
+                const allowBB5 = true;
                 let accepted = null;
 
                 for (let attempt = 0; attempt < 240; attempt++) {
@@ -4242,25 +4238,17 @@ window.setInterval(() => {
                 results.appendChild(card);
             });
 
-            const bb5Result = generated.find(version => version.bb5Used);
             let message = generated.length + '/' + versions.length +
                 ' versi berhasil dibuat. Semua versi memakai ' + sourceNumbers.length +
                 ' nomor sumber yang sama.';
-            if (bb5Result) {
-                message += ' BB5 digunakan pada Versi ' + bb5Result.index + ' saja.';
-            } else {
-                message += ' BB5 tidak muncul pada hasil ini; kombinasi sumber atau batas kapasitas mungkin tidak memungkinkan.';
-            }
+            const bbSummary = generated.map(version =>
+                'V' + version.index + ' (BB5 ' + version.bb5Count +
+                ', BB4 ' + version.bb4Count + ', BB3 ' + version.bb3Count + ')'
+            ).join(' · ');
+            message += ' Komposisi BB hasil acak: ' + bbSummary + '.';
             if (failed.length) {
-                const failedNotes = failed.map(index => {
-                    if (index === 1) return 'Versi 1 membutuhkan tepat satu pola BB5 lengkap (20 pasangan dua digit tersedia).';
-                    if (index === 2) return 'Versi 2 memakai BB3 sebanyak mungkin tanpa BB4/BB5.';
-                    if (index === 3) return 'Versi 3 membutuhkan minimal satu BB4 dan satu BB3.';
-                    if (index === 4) return 'Versi 4 membutuhkan tepat satu BB4 dan minimal satu BB3.';
-                    if (index === 5) return 'Versi 5 membutuhkan tepat satu BB4 dan tepat satu BB3; sisanya angka biasa.';
-                    return 'Versi ' + index + ' tidak memenuhi komposisi BB wajib atau batas kapasitas.';
-                });
-                message += ' Gagal membuat ' + failedNotes.join(' ');
+                message += ' Versi ' + failed.join(', ') +
+                    ' tidak dapat dibuat dengan susunan berbeda dan batas kapasitas yang ditentukan.';
                 status.classList.add('is-error');
             } else {
                 status.classList.add('is-success');
