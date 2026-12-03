@@ -745,6 +745,26 @@
             box-shadow: 0 6px 16px rgba(37, 99, 235, .30);
         }
 
+        .nav-n-btn,
+        .nav-n-btn:hover,
+        .nav-n-btn:active {
+            background: linear-gradient(145deg, #22c55e, #15803d);
+            color: #f0fdf4;
+            border-color: rgba(74, 222, 128, .72);
+            font-weight: 900;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .42), 0 0 14px rgba(34, 197, 94, .22);
+        }
+        .nav-n-btn:hover,
+        .nav-n-btn:active {
+            background: linear-gradient(145deg, #4ade80, #16a34a);
+            box-shadow: 0 6px 17px rgba(22, 163, 74, .36);
+        }
+        .nav-n-btn:focus-visible {
+            outline: 2px solid rgba(134, 239, 172, .95);
+            outline-offset: 3px;
+        }
+
         .bd-settings-trigger {
             border-color: rgba(96, 165, 250, .25);
             background: rgba(30, 58, 95, .28);
@@ -927,6 +947,7 @@
 </div>
 
 <div class="floating-nav">
+    <button type="button" class="nav-btn nav-n-btn" title="Tombol N" aria-label="Tombol N">N</button>
     <button class="nav-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Ke Atas">▲</button>
     <button class="nav-btn" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="Ke Bawah">▼</button>
 </div>
