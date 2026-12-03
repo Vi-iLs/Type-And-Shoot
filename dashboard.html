@@ -3809,7 +3809,6 @@ window.setInterval(() => {
             currentPairs: 0,
             currentCost: 0,
             blocks: [],
-            xCounts: {},
             bbCount: 0
         }));
 
@@ -3920,15 +3919,17 @@ window.setInterval(() => {
                         const unusedRank = Number(a.blocks.length > 0) - Number(b.blocks.length > 0);
                         if (unusedRank) return unusedRank;
 
-                        if (profile.groupMode === 'cluster') {
+                        // Pada target tinggi, sebar secara seimbang agar batas 20 line tetap tercapai.
+                        const effectiveGroupMode = targetX > 50 ? 'spread' : profile.groupMode;
+                        if (effectiveGroupMode === 'cluster') {
                             return b.currentPairs - a.currentPairs ||
                                 b.currentCost - a.currentCost;
                         }
-                        if (profile.groupMode === 'spread') {
+                        if (effectiveGroupMode === 'spread') {
                             return a.currentPairs - b.currentPairs ||
                                 a.currentCost - b.currentCost;
                         }
-                        if (profile.groupMode === 'balanced') {
+                        if (effectiveGroupMode === 'balanced') {
                             return a.currentCost - b.currentCost ||
                                 a.currentPairs - b.currentPairs;
                         }
@@ -3939,11 +3940,7 @@ window.setInterval(() => {
                     const proposedX = nSplitMakeXParts(targetX, groupCount);
                     if (!proposedX) continue;
 
-                    const respectsSameXLimit = proposedBDs.every((bd, index) => {
-                        const existingAtX = bd.xCounts[proposedX[index]] || 0;
-                        return existingAtX === 0 || existingAtX + chunkLines <= 6;
-                    });
-                    if (respectsSameXLimit) {
+                    if (proposedX) {
                         selectedBDs = proposedBDs;
                         xParts = proposedX;
                         break;
@@ -3959,7 +3956,6 @@ window.setInterval(() => {
                 bd.blocks.push({ chunkData: chunk, xVal });
                 bd.currentPairs += chunkLines;
                 bd.currentCost += chunkLines * xVal;
-                bd.xCounts[xVal] = (bd.xCounts[xVal] || 0) + chunkLines;
                 if (chunk.type === 'bb') bd.bbCount++;
             });
         }
