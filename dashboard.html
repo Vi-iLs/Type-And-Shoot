@@ -4030,7 +4030,7 @@ window.setInterval(() => {
 
         const usedGroups = nSplitShuffle(bds.filter(bd => bd.blocks.length));
         const renderedGroups = usedGroups.map(nSplitRenderGroup);
-        const output = renderedGroups.map(group => group.text).join('\\n\\n');
+        const output = renderedGroups.map(group => group.text).join('\n\n');
 
         const numberSignature = JSON.stringify(
             renderedGroups.map(group => group.numberSignature)
