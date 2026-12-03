@@ -3819,15 +3819,25 @@ window.setInterval(() => {
         );
         if (minSlotsRequired > NSPLIT_BD_COUNT * NSPLIT_MAX_LINES) return null;
 
-        // Pilih 7–10 kelompok aktif bila jumlah nomor dan kapasitas memungkinkan.
-        const minimumActiveRequired = Math.max(1, Math.ceil(minSlotsRequired / NSPLIT_MAX_LINES));
+        // BB besar sebaiknya tidak disebar terlalu banyak agar kapasitas kelompok tetap cukup.
+        const groupLimitForChunk = chunk => Math.max(
+            minGroupsPerChunk,
+            Math.min(
+                Math.floor(targetX / NSPLIT_MIN_X),
+                Math.max(1, Math.floor(12 / chunk.pairsArray.length))
+            )
+        );
         const maximumActivePossible = Math.min(
             NSPLIT_BD_COUNT,
-            chunks.reduce((sum, chunk) =>
-                sum + Math.min(NSPLIT_BD_COUNT, Math.floor(targetX / NSPLIT_MIN_X)), 0)
+            chunks.reduce((sum, chunk) => sum + groupLimitForChunk(chunk), 0)
+        );
+        const minimumActiveRequired = Math.max(
+            1,
+            Math.ceil(minSlotsRequired / NSPLIT_MAX_LINES)
         );
         if (maximumActivePossible < minimumActiveRequired) return null;
 
+        // Target jumlah kelompok aktif bervariasi antara 7–10 bila kondisi memungkinkan.
         const preferredActiveMin = Math.min(
             maximumActivePossible,
             Math.max(minimumActiveRequired, profile.activeMin || 7)
@@ -3849,7 +3859,10 @@ window.setInterval(() => {
             } else if (profile.groupCountBias === 'compact') {
                 weighted = random * random;
             }
-            return Math.min(maximum, minimum + Math.floor(weighted * (maximum - minimum + 1)));
+            return Math.min(
+                maximum,
+                minimum + Math.floor(weighted * (maximum - minimum + 1))
+            );
         }
 
         for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
@@ -3871,17 +3884,19 @@ window.setInterval(() => {
             );
             const maxGroups = Math.min(
                 eligible.length,
-                Math.floor(targetX / NSPLIT_MIN_X),
+                groupLimitForChunk(chunk),
                 maxByCapacity
             );
             if (maxGroups < minGroupsPerChunk) return null;
 
-            // Isi semua kelompok yang sudah dipilih setidaknya sekali.
+            // Jangan mengisi semua kelompok dari satu chunk BB besar.
+            // Sisakan setidaknya satu kesempatan aktivasi untuk setiap chunk yang masih tersisa.
             const unusedActiveCount = activeBDs.filter(bd => bd.blocks.length === 0).length;
-            const minimumGroupCount = Math.max(
-                minGroupsPerChunk,
-                Math.min(unusedActiveCount, maxGroups)
-            );
+            const remainingChunks = chunks.length - chunkIndex - 1;
+            const requiredNewGroups = Math.max(0, unusedActiveCount - remainingChunks);
+            const minimumGroupCount = Math.max(minGroupsPerChunk, requiredNewGroups);
+            if (minimumGroupCount > maxGroups) return null;
+
             const preferredCount = Math.max(
                 minimumGroupCount,
                 choosePreferredGroupCount(minGroupsPerChunk, maxGroups)
@@ -3900,9 +3915,8 @@ window.setInterval(() => {
 
             for (const groupCount of possibleCounts) {
                 for (let attempt = 0; attempt < 45; attempt++) {
-                    let rankedBDs = nSplitShuffle(eligible);
+                    const rankedBDs = nSplitShuffle(eligible);
                     rankedBDs.sort((a, b) => {
-                        // Kelompok aktif yang belum terisi harus mendapat bagian terlebih dahulu.
                         const unusedRank = Number(a.blocks.length > 0) - Number(b.blocks.length > 0);
                         if (unusedRank) return unusedRank;
 
@@ -3950,7 +3964,6 @@ window.setInterval(() => {
             });
         }
 
-        // Jangan mengklaim jumlah kelompok bervariasi jika ada kelompok pilihan yang kosong.
         if (activeBDs.some(bd => bd.blocks.length === 0)) return null;
         return bds;
     }
