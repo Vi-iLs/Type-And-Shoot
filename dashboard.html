@@ -1422,6 +1422,212 @@
             }
         }
 
+    
+        /* Pop-up pembagian otomatis dari hasil Dashboard 1 */
+        .n-split-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 22000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: rgba(2, 6, 23, .88);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        .n-split-overlay[hidden] { display: none !important; }
+        .n-split-dialog {
+            width: min(920px, 100%);
+            max-height: 93vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 18px;
+            border: 1px solid rgba(74, 222, 128, .42);
+            border-radius: 15px;
+            background: linear-gradient(150deg, #172b3c, #101b2b 64%);
+            color: #f8fafc;
+            box-shadow: 0 24px 75px rgba(0, 0, 0, .68), 0 0 25px rgba(34, 197, 94, .08);
+        }
+        .n-split-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+        }
+        .n-split-title {
+            margin: 0;
+            color: #dcfce7;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: .45px;
+        }
+        .n-split-close {
+            flex: 0 0 auto;
+            width: 34px;
+            height: 34px;
+            border: 1px solid #3b556d;
+            border-radius: 8px;
+            background: #15263a;
+            color: #cbd5e1;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .n-split-description {
+            margin: 0 0 13px;
+            color: #aebed0;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .n-split-targets {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .n-split-target {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid rgba(96, 165, 250, .22);
+            border-radius: 9px;
+            background: rgba(8, 20, 35, .65);
+            color: #bfdbfe;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .3px;
+        }
+        .n-split-target input {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 9px 7px;
+            border: 1px solid #38516b;
+            border-radius: 7px;
+            background: #0b1728;
+            color: #f8fafc;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+        }
+        .n-split-target input:focus {
+            outline: none;
+            border-color: #4ade80;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, .13);
+        }
+        .n-split-rules {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 11px 0;
+        }
+        .n-split-rules span {
+            padding: 5px 8px;
+            border: 1px solid rgba(74, 222, 128, .2);
+            border-radius: 6px;
+            background: rgba(22, 101, 52, .16);
+            color: #bbf7d0;
+            font-size: 9px;
+            font-weight: 800;
+        }
+        .n-split-generate {
+            width: 100%;
+            min-height: 43px;
+            padding: 11px 15px;
+            border: 1px solid rgba(134, 239, 172, .65);
+            border-radius: 8px;
+            background: linear-gradient(110deg, #15803d, #16a34a 55%, #15803d);
+            color: #f0fdf4;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: .55px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(22, 163, 74, .18), inset 0 1px rgba(255,255,255,.12);
+        }
+        .n-split-generate:hover { background: linear-gradient(110deg, #16a34a, #22c55e 55%, #16a34a); }
+        .n-split-status {
+            min-height: 17px;
+            margin: 9px 0 11px;
+            color: #aebed0;
+            font-size: 10px;
+            line-height: 1.45;
+        }
+        .n-split-status.is-error { color: #fca5a5; }
+        .n-split-status.is-success { color: #86efac; }
+        .n-split-results {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .n-split-version {
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid rgba(96, 165, 250, .24);
+            border-radius: 9px;
+            background: rgba(7, 17, 30, .74);
+        }
+        .n-split-version-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .n-split-version-title {
+            color: #dbeafe;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: .35px;
+        }
+        .n-split-bb5-tag {
+            padding: 3px 6px;
+            border: 1px solid rgba(74, 222, 128, .5);
+            border-radius: 5px;
+            background: rgba(22, 101, 52, .22);
+            color: #86efac;
+            font-size: 8px;
+            font-weight: 900;
+        }
+        .n-split-version textarea {
+            display: block;
+            width: 100%;
+            min-height: 155px;
+            box-sizing: border-box;
+            padding: 9px;
+            border: 1px solid #30445b;
+            border-radius: 7px;
+            background: #081321;
+            color: #d1fae5;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 11px;
+            line-height: 1.55;
+            resize: vertical;
+            white-space: pre;
+        }
+        .n-split-copy {
+            width: 100%;
+            margin-top: 7px;
+            padding: 8px 10px;
+            border: 1px solid rgba(96, 165, 250, .3);
+            border-radius: 7px;
+            background: #152c46;
+            color: #bfdbfe;
+            font-size: 10px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .n-split-copy:hover { background: #1d4164; }
+        @media (max-width: 650px) {
+            .n-split-dialog { padding: 14px 11px; }
+            .n-split-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .n-split-target:last-child { grid-column: 1 / -1; }
+            .n-split-results { grid-template-columns: 1fr; }
+            .n-split-version textarea { min-height: 130px; }
+        }
+
     </style>
 </head>
 <body>
@@ -1637,7 +1843,7 @@
 </section>
 
 <div class="floating-nav">
-    <button type="button" class="nav-btn nav-n-btn" title="Tombol N" aria-label="Tombol N">N</button>
+    <button type="button" class="nav-btn nav-n-btn" title="Pembagian otomatis" aria-label="Buka pembagian otomatis" onclick="openNSplitModal()">N</button>
     <button class="nav-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Ke Atas">⬆️</button>
     <button class="nav-btn" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="Ke Bawah">⬇️</button>
 </div>
@@ -1684,6 +1890,46 @@
             class="process-report-confirm" onclick="acknowledgeProcessReport()">
             OKE, LANJUTKAN KE COPY
         </button>
+    </section>
+</div>
+
+<div id="nSplitModal" class="n-split-overlay" hidden>
+    <section class="n-split-dialog" role="dialog" aria-modal="true"
+        aria-labelledby="nSplitTitle" aria-describedby="nSplitDescription">
+        <div class="n-split-header">
+            <h2 id="nSplitTitle" class="n-split-title">PEMBAGIAN OTOMATIS</h2>
+            <button type="button" class="n-split-close" onclick="closeNSplitModal()" aria-label="Tutup">×</button>
+        </div>
+        <p id="nSplitDescription" class="n-split-description">
+            Angka diambil langsung dari Hasil Akhir. Isi Total X untuk versi yang ingin dibuat; kosongkan versi yang tidak digunakan.
+        </p>
+        <div class="n-split-targets">
+            <label class="n-split-target">VERSI 1 · X
+                <input type="number" id="nSplitTarget1" min="5" max="500" step="1" value="20" inputmode="numeric">
+            </label>
+            <label class="n-split-target">VERSI 2 · X
+                <input type="number" id="nSplitTarget2" min="5" max="500" step="1" value="30" inputmode="numeric">
+            </label>
+            <label class="n-split-target">VERSI 3 · X
+                <input type="number" id="nSplitTarget3" min="5" max="500" step="1" value="40" inputmode="numeric">
+            </label>
+            <label class="n-split-target">VERSI 4 · X
+                <input type="number" id="nSplitTarget4" min="5" max="500" step="1" value="50" inputmode="numeric">
+            </label>
+            <label class="n-split-target">VERSI 5 · X
+                <input type="number" id="nSplitTarget5" min="5" max="500" step="1" value="80" inputmode="numeric">
+            </label>
+        </div>
+        <div class="n-split-rules">
+            <span>ACAK BEBAS</span>
+            <span>MIN X 5</span>
+            <span>MAKS. 20 LINE / KELOMPOK</span>
+            <span>MAKS. X 50 / ALOKASI</span>
+            <span>MAKS. 10 KELOMPOK</span>
+        </div>
+        <button type="button" id="nSplitGenerateButton" class="n-split-generate" onclick="generateNSplitVersions()">BUAT VERSI</button>
+        <div id="nSplitStatus" class="n-split-status" role="status" aria-live="polite"></div>
+        <div id="nSplitResults" class="n-split-results"></div>
     </section>
 </div>
 
@@ -3331,6 +3577,465 @@ window.setInterval(() => {
         loadDashboardData();
     }
 }, 60 * 1000);
+
+
+    // PEMBAGIAN OTOMATIS TOMBOL N — sumber selalu dari Hasil Akhir Dashboard 1.
+    const NSPLIT_DEFAULT_TARGETS = [20, 30, 40, 50, 80];
+    const NSPLIT_BD_COUNT = 10;
+    const NSPLIT_MAX_LINES = 20;
+    const NSPLIT_MAX_X = 50;
+    const NSPLIT_MIN_X = 5;
+
+    function nSplitShuffle(array) {
+        const result = [...array];
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+    }
+
+    function nSplitGetCombinations(chars, size) {
+        const result = [];
+        function build(start, current) {
+            if (current.length === size) {
+                result.push([...current]);
+                return;
+            }
+            for (let i = start; i < chars.length; i++) {
+                current.push(chars[i]);
+                build(i + 1, current);
+                current.pop();
+            }
+        }
+        build(0, []);
+        return result;
+    }
+
+    function nSplitReadSourceNumbers() {
+        const output = document.getElementById('outputData');
+        if (!output || !output.value.trim()) return [];
+        let expanded = [];
+        try {
+            expanded = typeof parseAndExpand === 'function'
+                ? parseAndExpand(output.value)
+                : output.value.replace(/[\n\r\s,.]+/g, ' ').split(' ');
+        } catch (error) {
+            console.warn('Gagal membaca angka Hasil Akhir:', error);
+            return [];
+        }
+        return [...new Set(expanded
+            .map(value => String(value).trim())
+            .filter(value => /^\d{2}$/.test(value)))];
+    }
+
+    function openNSplitModal() {
+        const modal = document.getElementById('nSplitModal');
+        const status = document.getElementById('nSplitStatus');
+        const results = document.getElementById('nSplitResults');
+        if (!modal) return;
+        modal.hidden = false;
+        const numbers = nSplitReadSourceNumbers();
+        results.replaceChildren();
+        status.className = 'n-split-status';
+        status.textContent = numbers.length
+            ? 'Sumber siap: ' + numbers.length + ' nomor unik dari Hasil Akhir.'
+            : 'Hasil Akhir masih kosong. Jalankan PROSES terlebih dahulu.';
+        const closeButton = modal.querySelector('.n-split-close');
+        if (closeButton) closeButton.focus();
+    }
+
+    function closeNSplitModal() {
+        const modal = document.getElementById('nSplitModal');
+        if (modal) modal.hidden = true;
+    }
+
+    function nSplitBuildChunks(sourceNumbers, allowBB5) {
+        const pairSet = new Set(sourceNumbers);
+        const chunks = [];
+        const digits = ['0','1','2','3','4','5','6','7','8','9'];
+
+        function extractBB(size, limit) {
+            const combinations = nSplitShuffle(nSplitGetCombinations(digits, size));
+            let extracted = 0;
+            for (const combination of combinations) {
+                if (limit && extracted >= limit) break;
+                const pairs = [];
+                for (let i = 0; i < size; i++) {
+                    for (let j = 0; j < size; j++) {
+                        if (i !== j) pairs.push(combination[i] + combination[j]);
+                    }
+                }
+                if (pairs.length && pairs.every(pair => pairSet.has(pair))) {
+                    chunks.push({
+                        type: 'bb',
+                        digits: combination.join(''),
+                        pairsArray: pairs
+                    });
+                    pairs.forEach(pair => pairSet.delete(pair));
+                    extracted++;
+                }
+            }
+        }
+
+        // Satu versi yang dipilih secara acak boleh memakai maksimal satu BB5.
+        if (allowBB5) extractBB(5, 1);
+        // Konsisten dengan pola Dashboard 2: maksimal dua BB4, lalu BB3 sebanyak mungkin.
+        extractBB(4, 2);
+        extractBB(3, 999);
+
+        const remainingPairs = nSplitShuffle(Array.from(pairSet));
+        const visited = new Set();
+        for (const pair of remainingPairs) {
+            if (visited.has(pair)) continue;
+            const reverse = pair[1] + pair[0];
+            if (pair !== reverse && pairSet.has(reverse) && !visited.has(reverse)) {
+                chunks.push({ type: 'normal', pairsArray: [pair, reverse] });
+                visited.add(pair);
+                visited.add(reverse);
+            } else {
+                chunks.push({ type: 'normal', pairsArray: [pair] });
+                visited.add(pair);
+            }
+        }
+
+        return nSplitShuffle(chunks).sort((a, b) =>
+            b.pairsArray.length - a.pairsArray.length
+        );
+    }
+
+    function nSplitMakeXParts(totalX, count) {
+        if (count < 1 || totalX < count * NSPLIT_MIN_X || totalX > count * NSPLIT_MAX_X) {
+            return null;
+        }
+        let remaining = totalX;
+        const parts = [];
+        for (let i = 0; i < count; i++) {
+            const slotsAfter = count - i - 1;
+            const minTake = Math.max(NSPLIT_MIN_X, remaining - slotsAfter * NSPLIT_MAX_X);
+            const maxTake = Math.min(NSPLIT_MAX_X, remaining - slotsAfter * NSPLIT_MIN_X);
+            if (minTake > maxTake) return null;
+            const take = minTake + Math.floor(Math.random() * (maxTake - minTake + 1));
+            parts.push(take);
+            remaining -= take;
+        }
+        return remaining === 0 ? nSplitShuffle(parts) : null;
+    }
+
+    function nSplitSimulate(chunks, targetX, variationLevel) {
+        const bds = Array.from({ length: NSPLIT_BD_COUNT }, (_, index) => ({
+            id: index + 1,
+            currentPairs: 0,
+            currentCost: 0,
+            blocks: []
+        }));
+        const minGroupsPerChunk = Math.ceil(targetX / NSPLIT_MAX_X);
+        const minSlotsRequired = chunks.reduce(
+            (sum, chunk) => sum + chunk.pairsArray.length * minGroupsPerChunk, 0
+        );
+        if (minSlotsRequired > NSPLIT_BD_COUNT * NSPLIT_MAX_LINES) return null;
+
+        for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+            const chunk = chunks[chunkIndex];
+            const chunkLines = chunk.pairsArray.length;
+            const eligible = bds.filter(bd =>
+                bd.currentPairs + chunkLines <= NSPLIT_MAX_LINES
+            );
+            if (eligible.length < minGroupsPerChunk) return null;
+
+            const remainingSlots = bds.reduce(
+                (sum, bd) => sum + (NSPLIT_MAX_LINES - bd.currentPairs), 0
+            );
+            const futureMinimumSlots = chunks.slice(chunkIndex + 1).reduce(
+                (sum, future) => sum + future.pairsArray.length * minGroupsPerChunk, 0
+            );
+            const maxByCapacity = Math.floor(
+                (remainingSlots - futureMinimumSlots) / chunkLines
+            );
+            const maxGroups = Math.min(
+                eligible.length,
+                Math.floor(targetX / NSPLIT_MIN_X),
+                maxByCapacity
+            );
+            if (maxGroups < minGroupsPerChunk) return null;
+
+            let groupCount = minGroupsPerChunk;
+            if (maxGroups > minGroupsPerChunk) {
+                const variationChance = Math.min(.62, .16 + variationLevel * .09);
+                const roll = Math.random();
+                if (roll < variationChance) {
+                    groupCount = Math.min(maxGroups, minGroupsPerChunk + 1);
+                } else if (roll > .94) {
+                    groupCount = maxGroups;
+                }
+            }
+
+            const rankedBDs = nSplitShuffle(eligible).sort((a, b) =>
+                a.currentPairs - b.currentPairs ||
+                a.currentCost - b.currentCost
+            );
+            const selectedBDs = rankedBDs.slice(0, groupCount);
+            const xParts = nSplitMakeXParts(targetX, groupCount);
+            if (!xParts) return null;
+
+            selectedBDs.forEach((bd, index) => {
+                const xVal = xParts[index];
+                bd.blocks.push({ chunkData: chunk, xVal });
+                bd.currentPairs += chunkLines;
+                bd.currentCost += chunkLines * xVal;
+            });
+        }
+
+        return bds;
+    }
+
+    function nSplitRenderGroup(group) {
+        const blocks = nSplitShuffle(group.blocks);
+        const bbLines = [];
+        const normalGroups = [];
+
+        blocks.forEach(block => {
+            if (block.chunkData.type === 'bb') {
+                bbLines.push(block.chunkData.digits + ' bb x' + block.xVal);
+                return;
+            }
+            const pairs = nSplitShuffle(block.chunkData.pairsArray);
+            let placed = false;
+            for (const normalGroup of normalGroups) {
+                if (normalGroup.xVal === block.xVal &&
+                    normalGroup.pairs.length + pairs.length <= 6) {
+                    normalGroup.pairs.push(...pairs);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) normalGroups.push({ xVal: block.xVal, pairs: [...pairs] });
+        });
+
+        const lines = nSplitShuffle([
+            ...bbLines,
+            ...normalGroups.map(group => nSplitShuffle(group.pairs).join('.') + ' x' + group.xVal)
+        ]);
+        return lines.join('\n');
+    }
+
+    function nSplitCreateCandidate(sourceNumbers, targetX, allowBB5, variationLevel) {
+        const chunks = nSplitBuildChunks(sourceNumbers, allowBB5);
+        const bds = nSplitSimulate(chunks, targetX, variationLevel);
+        if (!bds) return null;
+
+        // Pastikan semua angka sumber masuk tepat sekali ke kumpulan chunk.
+        const covered = chunks.flatMap(chunk => chunk.pairsArray);
+        if (covered.length !== sourceNumbers.length ||
+            new Set(covered).size !== sourceNumbers.length ||
+            sourceNumbers.some(number => !covered.includes(number))) return null;
+
+        // Pastikan setiap chunk menerima Total X secara penuh tanpa melanggar Min/Max X.
+        for (const chunk of chunks) {
+            const allocations = bds.flatMap(bd =>
+                bd.blocks.filter(block => block.chunkData === chunk).map(block => block.xVal)
+            );
+            if (!allocations.length ||
+                allocations.some(x => x < NSPLIT_MIN_X || x > NSPLIT_MAX_X) ||
+                allocations.reduce((sum, x) => sum + x, 0) !== targetX) return null;
+        }
+
+        const usedGroups = nSplitShuffle(bds.filter(bd => bd.blocks.length));
+        const groupTexts = usedGroups.map(nSplitRenderGroup);
+        const output = groupTexts.join('\n\n');
+
+        // Signature angka tidak memasukkan X: ini mencegah dua versi hanya berbeda pada nominal.
+        const numberSignature = JSON.stringify(usedGroups.map(bd =>
+            nSplitShuffle(bd.blocks).map(block =>
+                block.chunkData.type === 'bb'
+                    ? 'BB' + block.chunkData.digits
+                    : block.chunkData.pairsArray.join('.')
+            )
+        ));
+        return {
+            output,
+            numberSignature,
+            groupCount: usedGroups.length,
+            bb5Used: chunks.some(chunk => chunk.type === 'bb' && chunk.digits.length === 5),
+            sourceCount: sourceNumbers.length
+        };
+    }
+
+    async function generateNSplitVersions() {
+        const status = document.getElementById('nSplitStatus');
+        const results = document.getElementById('nSplitResults');
+        const generateButton = document.getElementById('nSplitGenerateButton');
+        const sourceNumbers = nSplitReadSourceNumbers();
+
+        results.replaceChildren();
+        status.className = 'n-split-status';
+
+        if (!sourceNumbers.length) {
+            status.classList.add('is-error');
+            status.textContent = 'Hasil Akhir kosong atau tidak berisi nomor 2 digit yang valid. Jalankan PROSES terlebih dahulu.';
+            return;
+        }
+
+        const versions = [];
+        for (let i = 1; i <= 5; i++) {
+            const input = document.getElementById('nSplitTarget' + i);
+            const raw = input ? input.value.trim() : '';
+            if (!raw) continue;
+            if (!/^\d+$/.test(raw)) {
+                status.classList.add('is-error');
+                status.textContent = 'Versi ' + i + ': isi X harus berupa bilangan bulat atau dikosongkan.';
+                return;
+            }
+            const targetX = Number(raw);
+            if (!Number.isSafeInteger(targetX) || targetX < NSPLIT_MIN_X || targetX > 500) {
+                status.classList.add('is-error');
+                status.textContent = 'Versi ' + i + ': X harus antara 5 dan 500.';
+                return;
+            }
+            versions.push({ index: i, targetX });
+        }
+
+        if (!versions.length) {
+            status.classList.add('is-error');
+            status.textContent = 'Isi setidaknya satu versi Total X.';
+            return;
+        }
+
+        generateButton.disabled = true;
+        generateButton.textContent = 'SEDANG MEMBAGI...';
+        status.textContent = 'Menyusun pembagian dari ' + sourceNumbers.length +
+            ' nomor sumber. Setiap versi menggunakan kumpulan nomor yang sama.';
+        await new Promise(resolve => setTimeout(resolve, 20));
+
+        const bb5VersionPosition = Math.floor(Math.random() * versions.length);
+        const acceptedSignatures = new Set();
+        const generated = [];
+        const failed = [];
+
+        try {
+            for (let position = 0; position < versions.length; position++) {
+                const version = versions[position];
+                const allowBB5 = position === bb5VersionPosition;
+                let accepted = null;
+
+                for (let attempt = 0; attempt < 240; attempt++) {
+                    const candidate = nSplitCreateCandidate(
+                        sourceNumbers,
+                        version.targetX,
+                        allowBB5,
+                        position + 1
+                    );
+                    if (!candidate) continue;
+
+                    // Versi harus memiliki susunan nomor berbeda, bukan hanya X berbeda.
+                    if (acceptedSignatures.has(candidate.numberSignature)) continue;
+                    accepted = candidate;
+                    break;
+                }
+
+                if (accepted) {
+                    acceptedSignatures.add(accepted.numberSignature);
+                    generated.push({
+                        ...version,
+                        ...accepted,
+                        bb5Allowed: allowBB5
+                    });
+                } else {
+                    failed.push(version.index);
+                }
+            }
+
+            generated.forEach(version => {
+                const card = document.createElement('section');
+                card.className = 'n-split-version';
+
+                const header = document.createElement('div');
+                header.className = 'n-split-version-header';
+
+                const title = document.createElement('strong');
+                title.className = 'n-split-version-title';
+                title.textContent = 'VERSI ' + version.index + ' · X ' + version.targetX;
+                header.appendChild(title);
+
+                if (version.bb5Used) {
+                    const tag = document.createElement('span');
+                    tag.className = 'n-split-bb5-tag';
+                    tag.textContent = 'BB5';
+                    header.appendChild(tag);
+                }
+
+                const textarea = document.createElement('textarea');
+                textarea.id = 'nSplitOutput' + version.index;
+                textarea.readOnly = true;
+                textarea.spellcheck = false;
+                textarea.value = version.output;
+                textarea.setAttribute('aria-label', 'Hasil versi ' + version.index);
+
+                const copyButton = document.createElement('button');
+                copyButton.type = 'button';
+                copyButton.className = 'n-split-copy';
+                copyButton.textContent = 'COPY VERSI ' + version.index;
+                copyButton.addEventListener('click', () => copyNSplitVersion(version.index));
+
+                card.append(header, textarea, copyButton);
+                results.appendChild(card);
+            });
+
+            const bb5Result = generated.find(version => version.bb5Used);
+            let message = generated.length + '/' + versions.length +
+                ' versi berhasil dibuat. Semua versi memakai ' + sourceNumbers.length +
+                ' nomor sumber yang sama.';
+            if (bb5Result) {
+                message += ' BB5 digunakan pada Versi ' + bb5Result.index + ' saja.';
+            } else {
+                message += ' BB5 tidak terbentuk karena tidak ada kombinasi lima digit yang seluruh pasangannya tersedia.';
+            }
+            if (failed.length) {
+                message += ' Versi ' + failed.join(', ') +
+                    ' tidak dapat dibuat dengan pola nomor berbeda dan batas kapasitas yang ditentukan.';
+                status.classList.add('is-error');
+            } else {
+                status.classList.add('is-success');
+            }
+            status.textContent = message;
+        } catch (error) {
+            console.error('Pembagian otomatis gagal:', error);
+            status.classList.add('is-error');
+            status.textContent = 'Terjadi kesalahan saat membuat pembagian. Coba ulangi.';
+        } finally {
+            generateButton.disabled = false;
+            generateButton.textContent = 'BUAT VERSI';
+        }
+    }
+
+    async function copyNSplitVersion(versionIndex) {
+        const textarea = document.getElementById('nSplitOutput' + versionIndex);
+        if (!textarea || !textarea.value) return;
+        try {
+            await navigator.clipboard.writeText(textarea.value);
+        } catch (error) {
+            textarea.focus();
+            textarea.select();
+            const copied = document.execCommand('copy');
+            if (!copied) {
+                alert('Hasil tidak berhasil disalin. Silakan salin dari kolom hasil.');
+                return;
+            }
+        }
+        const button = document.querySelector('#nSplitOutput' + versionIndex + ' + button');
+        if (button) {
+            const oldText = button.textContent;
+            button.textContent = 'TERSALIN';
+            setTimeout(() => { button.textContent = oldText; }, 1200);
+        }
+    }
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeNSplitModal();
+    });
+    document.getElementById('nSplitModal')?.addEventListener('click', event => {
+        if (event.target === event.currentTarget) closeNSplitModal();
+    });
 
 </script>
 
