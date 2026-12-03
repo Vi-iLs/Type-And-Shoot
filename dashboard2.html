@@ -902,16 +902,11 @@
                     <option value="3">3 BD</option>
                     <option value="4">4 BD</option>
                     <option value="5">5 BD</option>
-                    <option value="6">6 BD</option>
+                    <option value="6" selected>6 BD</option>
                     <option value="7">7 BD</option>
-                    <option value="8" selected>8 BD</option>
+                    <option value="8">8 BD</option>
                     <option value="9">9 BD</option>
                     <option value="10">10 BD</option>
-                    <option value="11">11 BD</option>
-                    <option value="12">12 BD</option>
-                    <option value="13">13 BD</option>
-                    <option value="14">14 BD</option>
-                    <option value="15">15 BD</option>
                 </select>
             </div>
         </div>
@@ -1354,8 +1349,7 @@
         });
 
         container.innerHTML = "";
-        const gridRows = count > 10 ? Math.ceil(count / 2) : (Math.min(5, count) || 1);
-        container.style.setProperty("--bd-grid-rows", String(gridRows));
+        container.style.setProperty("--bd-grid-rows", String(Math.min(5, count) || 1));
 
         for (let i = 1; i <= count; i++) {
             const saved = bdConfigCache[i] || { name: "", maxP: "20", maxX: "50" };
@@ -1749,7 +1743,7 @@
 
         if (hasError) {
             const suggestions = [];
-            if (personCount < 15) suggestions.push("Tambah BD.");
+            if (personCount < 10) suggestions.push("Tambah BD.");
             suggestions.push("Naikkan Max X pada BD yang masih memiliki kapasitas Line.");
 
             const tipsHTML = `
