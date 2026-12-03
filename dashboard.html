@@ -4000,6 +4000,19 @@ window.setInterval(() => {
 
     function nSplitCreateCandidate(sourceNumbers, targetX, allowBB5, variationLevel, profile) {
         const chunks = nSplitBuildChunks(sourceNumbers, profile, allowBB5);
+        const bb5Count = chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 5).length;
+        const bb4Count = chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 4).length;
+        const bb3Count = chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 3).length;
+
+        // Komposisi BB wajib mengikuti identitas masing-masing versi.
+        if (profile.requireBB5 && bb5Count !== 1) return null;
+        if (profile.requireBB4Count !== undefined && bb4Count !== profile.requireBB4Count) return null;
+        if (profile.requireBB3Count !== undefined && bb3Count !== profile.requireBB3Count) return null;
+        if (profile.requireAtLeastBB4 && bb4Count < profile.requireAtLeastBB4) return null;
+        if (profile.requireAtLeastBB3 && bb3Count < profile.requireAtLeastBB3) return null;
+        if (profile.forbidBB4 && bb4Count > 0) return null;
+        if (!allowBB5 && bb5Count > 0) return null;
+
         const bds = nSplitSimulate(chunks, targetX, variationLevel, profile);
         if (!bds) return null;
 
@@ -4021,7 +4034,7 @@ window.setInterval(() => {
 
         const usedGroups = nSplitShuffle(bds.filter(bd => bd.blocks.length));
         const renderedGroups = usedGroups.map(nSplitRenderGroup);
-        const output = renderedGroups.map(group => group.text).join('\n\n');
+        const output = renderedGroups.map(group => group.text).join('\\n\\n');
 
         const numberSignature = JSON.stringify(
             renderedGroups.map(group => group.numberSignature)
@@ -4043,9 +4056,9 @@ window.setInterval(() => {
             xSignature,
             structureSignature,
             groupCount: usedGroups.length,
-            bb5Used: chunks.some(chunk => chunk.type === 'bb' && chunk.digits.length === 5),
-            bb4Count: chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 4).length,
-            bb3Count: chunks.filter(chunk => chunk.type === 'bb' && chunk.digits.length === 3).length,
+            bb5Used: bb5Count === 1,
+            bb4Count,
+            bb3Count,
             sourceCount: sourceNumbers.length,
             profileId: profile.id
         };
@@ -4104,41 +4117,45 @@ window.setInterval(() => {
             ' nomor sumber. Setiap versi menggunakan kumpulan nomor yang sama.';
         await new Promise(resolve => setTimeout(resolve, 20));
 
-        const bb5VersionPosition = nSplitRandomInt(versions.length);
-        const profileTemplates = [
+        // Komposisi BB dikunci per nomor versi; variasi acak tetap berlaku pada pembagian kelompok/X.
+        const versionProfiles = [
             {
-                id: 'bb-dominant',
-                bb4Limit: 6, bb3Limit: 999, bbOrder: [4, 3],
+                id: 'version-1-bb5',
+                requireBB5: true,
+                bb4Limit: 2, bb3Limit: 999, bbOrder: [4, 3],
                 activeMin: 9, activeMax: 10,
                 groupMode: 'spread', groupCountBias: 'wide'
             },
             {
-                id: 'bb3-dominant',
-                bb4Limit: 0, bb3Limit: 999, bbOrder: [3, 4],
+                id: 'version-2-bb3-only',
+                forbidBB4: true,
+                bb4Limit: 0, bb3Limit: 999, bbOrder: [3],
                 activeMin: 8, activeMax: 10,
                 groupMode: 'balanced', groupCountBias: 'wide'
             },
             {
-                id: 'mixed-bb',
+                id: 'version-3-bb4-bb3-mix',
+                requireAtLeastBB4: 1, requireAtLeastBB3: 1,
                 bb4Limit: 2, bb3Limit: 999, bbOrder: [4, 3],
                 activeMin: 8, activeMax: 9,
                 groupMode: 'balanced', groupCountBias: 'balanced'
             },
             {
-                id: 'normal-dominant',
-                bb4Limit: 0, bb3Limit: 1, bbOrder: [3, 4],
+                id: 'version-4-one-bb4-rest-bb3',
+                requireBB4Count: 1, requireAtLeastBB3: 1,
+                bb4Limit: 1, bb3Limit: 999, bbOrder: [4, 3],
                 activeMin: 7, activeMax: 10,
                 groupMode: 'cluster', groupCountBias: 'compact'
             },
             {
-                id: 'mixed-random',
-                bb4Limit: 1, bb3Limit: 999, bbOrder: [4, 3],
+                id: 'version-5-one-bb3-one-bb4',
+                requireBB4Count: 1, requireBB3Count: 1,
+                bb4Limit: 1, bb3Limit: 1, bbOrder: [4, 3],
                 activeMin: 8, activeMax: 10,
                 groupMode: 'random', groupCountBias: 'random'
             }
         ];
-        const versionProfiles = nSplitShuffle(profileTemplates).slice(0, versions.length);
-        const acceptedSignatures = new Set();
+                const acceptedSignatures = new Set();
         const acceptedXSignatures = new Set();
         const acceptedStructures = new Set();
         const generated = [];
@@ -4147,8 +4164,12 @@ window.setInterval(() => {
         try {
             for (let position = 0; position < versions.length; position++) {
                 const version = versions[position];
-                const allowBB5 = position === bb5VersionPosition;
-                const profile = versionProfiles[position];
+                const profile = versionProfiles[version.index - 1];
+                const allowBB5 = version.index === 1;
+                if (!profile) {
+                    failed.push(version.index);
+                    continue;
+                }
                 let accepted = null;
 
                 for (let attempt = 0; attempt < 240; attempt++) {
@@ -4156,7 +4177,7 @@ window.setInterval(() => {
                         sourceNumbers,
                         version.targetX,
                         allowBB5,
-                        position + 1,
+                        version.index,
                         profile
                     );
                     if (!candidate) continue;
@@ -4231,8 +4252,15 @@ window.setInterval(() => {
                 message += ' BB5 tidak muncul pada hasil ini; kombinasi sumber atau batas kapasitas mungkin tidak memungkinkan.';
             }
             if (failed.length) {
-                message += ' Versi ' + failed.join(', ') +
-                    ' tidak dapat dibuat dengan pola nomor berbeda dan batas kapasitas yang ditentukan.';
+                const failedNotes = failed.map(index => {
+                    if (index === 1) return 'Versi 1 membutuhkan tepat satu pola BB5 lengkap (20 pasangan dua digit tersedia).';
+                    if (index === 2) return 'Versi 2 memakai BB3 sebanyak mungkin tanpa BB4/BB5.';
+                    if (index === 3) return 'Versi 3 membutuhkan minimal satu BB4 dan satu BB3.';
+                    if (index === 4) return 'Versi 4 membutuhkan tepat satu BB4 dan minimal satu BB3.';
+                    if (index === 5) return 'Versi 5 membutuhkan tepat satu BB4 dan tepat satu BB3; sisanya angka biasa.';
+                    return 'Versi ' + index + ' tidak memenuhi komposisi BB wajib atau batas kapasitas.';
+                });
+                message += ' Gagal membuat ' + failedNotes.join(' ');
                 status.classList.add('is-error');
             } else {
                 status.classList.add('is-success');
